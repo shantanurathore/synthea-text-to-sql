@@ -230,6 +230,24 @@ clarity and RCM defensibility.
 
 ---
 
+## Multi-role providers: column-per-role on fct_claim_line
+**Date:** 2026-05-XX
+
+Synthea claims tables expose three provider roles: billing (providerid), 
+referring (referringproviderid), supervising (supervisingproviderid). 
+Encounter table is single-provider only.
+
+**Decision:** fct_encounter keeps single provider_id (the attending). 
+fct_claim_line gets three named FKs to dim_provider: billing_provider_id, 
+referring_provider_id, supervising_provider_id. No bridge table.
+
+**Why:** Role set is finite and stable. LLM-generated SQL is dramatically 
+cleaner against named FK columns than against bridge tables with role filters. 
+Multi-FK-to-same-dim is standard dimensional design.
+
+**Tradeoff:** Can't easily answer "distinct providers across all roles per 
+claim" — accepted, not a common question.
+
 ## Decisions deferred (still open)
 
 These haven't been decided yet and are noted in `project-state.md` under "Open questions":

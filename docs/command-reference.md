@@ -372,3 +372,19 @@ git status --ignored        # also show ignored files
 git log --oneline           # commit history, one line each
 git check-ignore -v <path>  # why is this path ignored?
 ```
+
+## Recovery: Postgres unreachable after reboot
+
+**Symptoms:** psql/DBeaver fails to connect; `brew services list` shows postgresql@16 in `error` state; `psql -d postgres` either prompts for password unexpectedly or fails outright.
+
+**Root cause:** EDB Postgres 17 LaunchDaemon (`/Library/LaunchDaemons/postgresql-17.plist`) auto-starts at boot, grabs port 5432, then either holds it (with unknown superuser password) or crashes — either way Homebrew Postgres 16 can't bind to 5432.
+
+**Fix:**
+1. `lsof -i :5432` — see who's actually on the port (empty = nobody, EDB path = the culprit)
+2. `sudo launchctl bootout system /Library/LaunchDaemons/postgresql-17.plist`
+3. `sudo rm /Library/LaunchDaemons/postgresql-17.plist`
+4. `brew services restart postgresql@16`
+5. `pg_isready` to confirm
+6. If app user auth still fails: `psql -d postgres` → `ALTER USER synthea_app WITH PASSWORD '<from .env>';`
+
+**Permanent fix:** uninstall EDB entirely via `sudo /Library/PostgreSQL/17/uninstall-postgresql.app/...` (done 2026-05-XX).
