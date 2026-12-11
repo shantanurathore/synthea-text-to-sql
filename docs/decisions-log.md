@@ -225,13 +225,17 @@ fct_encounter as aggregates + bridge tables.
   clinical → fct_observation. Single fct_operation risks wrong-grain aggregations
   (COUNT(*) vs COUNT(DISTINCT encounter_id)).
 
+**Future relevance:** Physician productivity analytics (wRVUs, panel 
+  mix) will live in a separate project on the same warehouse. dim_procedure 
+  needs to be wRVU-ready (carry CPT code, not just SNOMED) when built.
+
 **Tradeoff:** 5 tables + bridges vs 1, longer schema prompt. Worth it for grain
 clarity and RCM defensibility.
 
 ---
 
 ## Multi-role providers: column-per-role on fct_claim_line
-**Date:** 2026-05-XX
+**Date:** 2026-05-25
 
 Synthea claims tables expose three provider roles: billing (providerid), 
 referring (referringproviderid), supervising (supervisingproviderid). 
@@ -247,6 +251,21 @@ Multi-FK-to-same-dim is standard dimensional design.
 
 **Tradeoff:** Can't easily answer "distinct providers across all roles per 
 claim" — accepted, not a common question.
+
+## Implicit code systems made explicit in staging
+**Date:** 2026-06-01
+
+Synthea tags `system='SNOMED-CT'` on conditions and procedures, but
+medications/observations/immunizations/allergies have no system column —
+they use implicit code systems by table convention (RxNorm/LOINC/CVX/SNOMED).
+
+**Decision:** Every staging model adds an explicit `code_system` literal.
+SNOMED-CT for conditions/procedures/allergies (already tagged or by convention),
+RxNorm for medications, LOINC for observations, CVX for immunizations.
+
+**Why:** Eliminates ambiguity for the LLM and downstream models. Same pattern
+real EHRs need when integrating across vendors — making implicit knowledge
+explicit at the staging layer is dbt best practice.
 
 ## Decisions deferred (still open)
 

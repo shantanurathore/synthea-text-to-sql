@@ -196,6 +196,27 @@ the spec.
 
 **Ref:** [CDM v5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html)
 
+
+## Healthcare code systems used in this project
+
+| System | What it codes | Owner | Used in |
+|---|---|---|---|
+| **SNOMED-CT** | Clinical concepts (diagnoses, procedures, findings) | IHTSDO | conditions, procedures, allergies |
+| **RxNorm** | Medications (normalized) | NLM (US) | medications |
+| **LOINC** | Lab tests, vitals, observations | Regenstrief | observations |
+| **CVX** | Vaccines | CDC | immunizations |
+| **ICD-10-CM** | Diagnoses (US billing) | CMS/WHO | not in Synthea — would crosswalk from SNOMED |
+| **CPT / HCPCS** | Procedures (US billing) | AMA / CMS | **not in Synthea** — needs SNOMED→CPT crosswalk for wRVU work |
+
+**Counts in this dataset:** 415 procedure codes, 346 medication codes, 314
+condition codes, 299 observation codes, 22 immunization codes — small enough
+to embed in LLM prompts without RAG retrieval.
+
+**Important gap:** No CPT codes. Most US RCM analytics is CPT-based (denial
+rates, wRVU productivity, fee schedules). Acknowledge this as a Synthea
+limitation in the README; address it via crosswalk for the physician
+productivity / wRVU project.
+
 ## What's coming up that hasn't been covered yet
 
 Concepts we'll add in future updates of this doc as the project progresses:
