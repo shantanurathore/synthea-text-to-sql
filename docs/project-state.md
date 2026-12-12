@@ -6,7 +6,7 @@
 
 ## 1. Project goal
 
-A natural-language-to-SQL agent for a healthcare data warehouse. A non-technical user (Finance, Operations, clinical leadership) types a question in plain English — "which providers had the highest no-show rate last quarter?" — and gets a real answer back, computed against typed and tested marts, with audit logging, query timeouts, parsed-SQL guardrails, and a measurable accuracy number from an eval harness. The architecture is built to handle ~50 concurrent users from day one because the surrounding system (auth, queueing, row caps, separation of metadata from inference) is what makes a text-to-SQL deployment real rather than a demo. The portfolio version uses Synthea synthetic data on local Postgres; a parallel work version targets the actual SQL Server warehouse and is scoped separately.
+A natural-language-to-SQL agent for a healthcare data warehouse. A non-technical user (Finance, Operations, clinical leadership) types a question in plain English — "which providers had the highest no-show rate last quarter?" — and gets a real answer back, computed against typed and tested marts, with audit logging, query timeouts, parsed-SQL guardrails, and a measurable accuracy number from an eval harness. The architecture is built to handle ~50 concurrent users from day one because the surrounding system (auth, queueing, row caps, separation of metadata from inference) is what makes a text-to-SQL deployment real rather than a demo. The project uses Synthea synthetic data on local Postgres.
 
 ## 2. Architecture decisions made so far
 
@@ -134,7 +134,7 @@ In order:
 
 2. **Create the public GitHub repo and push.** Includes writing a minimal repo-root `README.md` describing the project at its current state ("in progress, dbt scaffold complete, staging models next"). Move the four docs to `synthea-warehouse/docs/` before pushing.
 
-3. **Structured exploration in DBeaver.** ~30–45 min. Five specific checks: patient lifecycle integrity (do deceased patients have post-death encounters?), encounter fan-out (for one encounter, how many condition/procedure/observation/medication/claim/transaction rows?), provider relationships (Synthea has only one provider per encounter — confirm and call out in README vs. real-world multi-provider model at work), code system inventory (distinct counts of SNOMED/RxNorm/LOINC codes), and cost data sanity (avg/min/max/median claim cost, distribution shape).
+3. **Structured exploration in DBeaver.** ~30–45 min. Five specific checks: patient lifecycle integrity (do deceased patients have post-death encounters?), encounter fan-out (for one encounter, how many condition/procedure/observation/medication/claim/transaction rows?), provider relationships (Synthea has only one provider per encounter — confirm and call out in README vs. the real-world multi-provider model), code system inventory (distinct counts of SNOMED/RxNorm/LOINC codes), and cost data sanity (avg/min/max/median claim cost, distribution shape).
 
 4. **Write the first staging model: `stg_patients.sql`.** Renames + type casts only. Materialized as a view in `synthea_staging`. Then `dbt run --select stg_patients` to verify it builds against Postgres.
 
@@ -144,9 +144,8 @@ After those, the rest of the staging models (probably 17 more, mostly mechanical
 
 These are deliberately unanswered for now:
 
-- **Workplace context questions** — what the existing ChatGPT Enterprise BI Agent at work actually does, whether SSAS cubes are well-annotated for DAX generation, whether Finance VPs self-serve in Power BI today. These get answered when scoping the work version of the project, not the personal one. Personal project doesn't need them.
 - **Repo name** — `synthea-text-to-sql` vs `healthcare-text-to-sql` vs something else. Decide before pushing.
-- **Naming of `fct_operation`** — Synthea equivalent of work's `fOperation` unified fact table. Whether to call it that, name it differently, or build it at all is undecided until DBeaver exploration informs the marts design.
+- **Naming of `fct_operation`** — a single unified fact table across all event types. Whether to call it that, name it differently, or build it at all is undecided until DBeaver exploration informs the marts design.
 - **Whether to include a multi-provider semantics model** in the marts to compensate for Synthea's single-provider simplification. Mentioned in Part 1 of the public write-up as "probably." Decide during marts design.
 - **Whether to publish Part 1 of the blog write-up now** or wait until the dbt layer is in. Current lean: hold the public publish until the n8n + Claude workflow is also ready, so external signaling happens once and coherently. The GitHub commit is fine to push anytime.
 - **Eventual hosted LLM provider** for the v1 agent (Anthropic vs OpenAI vs Bedrock). Defer until eval harness exists — pick whichever scores best.
@@ -160,4 +159,4 @@ These are deliberately unanswered for now:
   - End of June: eval harness in place, accuracy baseline measured.
   - End of July: deployed to Hugging Face Spaces / Fly.io, repo polished, blog Part 1 published.
   - August onward: iterate, swap in local LLMs, measure accuracy delta, write Parts 2–N.
-- **Boundary**: company schema details and production environment specifics never go into Claude conversations. Personal project uses Synthea exclusively; work version is scoped in private notes.
+- **Boundary**: company schema details and production environment specifics never go into Claude conversations. This project uses Synthea exclusively.

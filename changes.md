@@ -5,6 +5,8 @@ What changed in the repo, newest first. For *why*, see `docs/decisions-log.md`; 
 ## 2026-12-10
 - Added `CLAUDE.md` (with interview-topic guidance), `progress.md`, `changes.md`.
 - Committed and pushed the May–June work (`180da05`, `c701281`).
+- Committed `CLAUDE.md`, `progress.md`, `changes.md` (`314de51`).
+- Removed employer references from `docs/decisions-log.md`, `docs/project-state.md`, `docs/concepts-covered.md` (old wording remains in git history).
 
 ## 2026-05-19 to 2026-06-01 (committed 2026-12-10)
 - `dataQualityChecks/dataQualityChecks.sql`: expanded exploration queries (patient lifecycle, encounter fan-out, etc.).

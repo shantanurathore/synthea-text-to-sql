@@ -58,7 +58,7 @@ The conventional two-layer structure: **staging** models do thin transforms (ren
 
 The discipline: one staging model per source table, no joins in staging. If a source schema changes, you fix it in exactly one staging model and everything downstream keeps working. Marts depend on staging models, never directly on sources.
 
-In this project: 18 sources → 18 staging models (`stg_patients`, `stg_encounters`, etc.) → a smaller number of marts (`dim_patient`, `dim_provider`, `dim_payer`, `fct_encounter`, possibly `fct_operation` as a Synthea equivalent of work's unified fact table).
+In this project: 18 sources → 18 staging models (`stg_patients`, `stg_encounters`, etc.) → a smaller number of marts (`dim_patient`, `dim_provider`, `dim_payer`, `fct_encounter`, possibly a unified `fct_operation` fact table — later decided against; see decisions-log).
 
 Why this pattern specifically: it's what 90% of dbt projects look like, recruiters expect to see it, and it cleanly separates "data hygiene" from "analytical modeling." Some projects add an intermediate layer (`int_*` models) for complex transformations between staging and marts; not necessary at this project's scale.
 

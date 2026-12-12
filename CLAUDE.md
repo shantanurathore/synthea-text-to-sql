@@ -50,5 +50,5 @@ When `progress.md` is updated, also update the Obsidian project log (use the `pe
 
 ## Hard boundaries
 - **Never print, echo, log or commit secrets.** Don't `cat .env` or echo `$SYNTHEA_DB_PASSWORD`.
-- **No employer details.** No work schema names, table names, systems or business rules in code, docs, commits or the log. The work version is scoped privately. If something work-specific shows up (`docs/project-state.md` already mentions some), flag it before anything goes public.
+- **No employer details.** No work schema names, table names, systems or business rules in code, docs, commits or the log. The work version is scoped privately. If something work-specific shows up, flag it before anything goes public.
 - Synthea data only. No real patient data, ever.

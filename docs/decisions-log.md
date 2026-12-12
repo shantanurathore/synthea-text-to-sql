@@ -200,7 +200,7 @@ Regenerating the docs on demand (rather than incrementally maintaining them) is 
 
 **Alternatives considered**: Share work-context for richer Claude responses, share generic redacted context.
 
-**Reasoning**: There's a deliberate split between the personal/portfolio version of the project (Synthea, public, in Claude conversations) and the work version (real EMR data, internal, scoped privately). The strategic context for *both* is shared — the career research report, the four-week plan, the manager-conversation playbook are all in the project files. But the schema names, table names, business rules, performance characteristics of the actual work warehouse stay out of Claude. Same data shape, different specifics.
+**Reasoning**: This is a personal portfolio project built only on Synthea synthetic data. No employer schema names, table names, business rules or system details go into the project, its docs or Claude conversations.
 
 This protects the employer (no leak of internal architecture), protects the project (the public artifact stays free of any "wait, this is suspiciously close to my actual job" smell), and keeps the boundary clear.
 
@@ -217,8 +217,9 @@ fct_encounter as aggregates + bridge tables.
 **Why:**
 - **Density forces it.** Claim lines avg 16.5/encounter, observations 22.9 —
   5–15× denser than conditions/procedures/meds. No single grain works.
-- **Work's unified-fact pattern doesn't apply.** fOperation at work harmonizes
-  three heterogeneous EMRs. Synthea is already harmonized — nothing to unify.
+- **The unified-fact pattern doesn't apply.** A single unified fact table earns
+  its keep when harmonizing several heterogeneous EMR sources. Synthea is a
+  single, already-harmonized source — nothing to unify.
 - **OMOP-aligned.** Matches visit_occurrence / cost / measurement split. See
   concepts-covered.md.
 - **Better agent routing.** Operational → fct_encounter, RCM → fct_claim_line,
@@ -272,7 +273,7 @@ explicit at the staging layer is dbt best practice.
 These haven't been decided yet and are noted in `project-state.md` under "Open questions":
 
 - **Repo name**: `synthea-text-to-sql` vs `healthcare-text-to-sql` vs alternatives.
-- **Whether to build a `fct_operation` mart** as a Synthea equivalent of work's unified fact table.
+- **Whether to build a `fct_operation` mart** as a unified fact table across all event types.
 - **Whether to include a multi-provider semantics model** in marts to compensate for Synthea's single-provider simplification.
 - **When to publish Part 1 of the blog write-up** publicly (current lean: hold until n8n + Claude artifact is also ready).
 - **Eventual hosted LLM provider** for v1 of the agent (defer until eval harness exists, pick whichever scores best).
