@@ -2,6 +2,13 @@
 
 What changed in the repo, newest first. For *why*, see `docs/decisions-log.md`; for session notes, see `progress.md`.
 
+## 2026-12-12
+- `synthea_dbt/models/staging/stg_patients.sql`: first staging model (renames, casts, `is_deceased`). Built as a view in `synthea_staging`; 11,077 rows.
+- `synthea_dbt/models/staging/_stg_patients.yml`: column docs and 8 schema tests.
+- `synthea_dbt/tests/assert_patient_death_after_birth.sql`: singular test.
+- `synthea_dbt/macros/blank_to_null.sql`: macro that turns '' into NULL, reused by every staging model.
+- `docs/decisions-log.md`: PHI separation; staging keeps data-quality exceptions.
+
 ## 2026-12-10
 - Added `CLAUDE.md` (with interview-topic guidance), `progress.md`, `changes.md`.
 - Committed and pushed the May–June work (`180da05`, `c701281`).

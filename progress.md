@@ -4,6 +4,29 @@ Newest session first. Each session: Done, Decisions (with a one-line why), Learn
 
 ---
 
+## 2026-12-12: dbt explained, PHI design, first staging model
+**Done**
+- Worked through what dbt is: a build tool for SQL that compiles SELECTs into views and tables in dependency order and runs tests. Data never flows through dbt.
+- Mapped a typical stored-procedure warehouse onto dbt layers, and a one-table-at-a-time migration path.
+- Built `stg_patients` (view, 11,077 rows) with the `blank_to_null` macro; all 9 tests pass.
+
+**Decisions**
+- PHI separation (option C): staging keeps all columns; marts split into de-identified `dim_patient` and restricted `dim_patient_pii`; the agent's role is limited by grants. *Why:* grants are the real boundary, and aggregate questions need a key, not identity.
+- Staging keeps data-quality exceptions (33 procedures after death); a warn test and a mart flag surface them. *Why:* those rows are evidence, and some post-death events are legitimate.
+- Patient IDs in marts become a token (salted hash or crosswalk, to be decided at marts). *Why:* a raw MRN-like ID is a HIPAA identifier.
+
+**Learned**
+- Birth date + ZIP + gender re-identifies most people, so removing names isn't enough. Coarsen quasi-identifiers.
+- Aggregates can leak too: plan for small-cell suppression (CMS suppresses 1–10).
+- In dbt, a type change is absorbed in one staging model, but a new column you want downstream still goes in each layer; lineage shows where.
+- Full refresh discards history; dbt snapshots (SCD Type 2) fix that.
+
+**Next**
+1. Review the `stg_patients` pattern, then generate the remaining 17 staging models from it.
+2. Add `code_system` to coded tables and a warn-level test for procedures after death.
+
+---
+
 ## 2026-12-10: Resumed with Claude Code
 **Done**
 - Confirmed that earlier sessions were guided chat in claude.ai, not Claude Code. This is the first Claude Code session in the repo.

@@ -268,6 +268,50 @@ RxNorm for medications, LOINC for observations, CVX for immunizations.
 real EHRs need when integrating across vendors — making implicit knowledge
 explicit at the staging layer is dbt best practice.
 
+## PHI separation: de-identified marts for the agent, identifiers in a restricted schema
+**Date:** 2026-12-12
+
+**Decision:** Staging keeps every column, including direct identifiers. Marts split
+patients into `dim_patient` (de-identified, agent-facing) and `dim_patient_pii`
+(restricted schema). The agent's database role can read only the agent-facing schema.
+Quasi-identifiers are coarsened in `dim_patient` (birth year or age band instead of
+birth date, county or 3-digit ZIP instead of ZIP, no latitude/longitude). Facts carry a
+patient token (salted hash or crosswalk, decided at marts), not the raw patient ID.
+
+**Alternatives considered:** Keep everything and control access later (A); drop
+identifiers in staging (B).
+
+**Why:**
+- **Grants are the security boundary.** Hiding tables in prompts or BI models changes
+  what people see, not what they can query. Defense in depth: grants, a SQL allowlist
+  guardrail, and prompt metadata that leaves the restricted tables out.
+- **Minimum necessary.** Aggregate questions ("cost per patient by county") need a
+  patient key, not identity.
+- **Staging stays faithful to the source.** Removing columns is a business decision,
+  so it belongs in marts, not staging.
+- **Patient lists are out of scope for the agent.** Identifiable extracts go through a
+  governed request to the data team.
+
+**Still to build:** small-cell suppression (counts 1–10) in the agent's result layer;
+choose between a salted hash and a persisted crosswalk for the token.
+
+**Reversibility:** Easy now, hard once the agent and its eval set depend on the schema.
+
+---
+
+## Staging keeps data-quality exceptions; tests and flags surface them
+**Date:** 2026-12-12
+
+**Decision:** Staging doesn't filter rows on business judgment. Example: 33 procedures
+dated after the patient's death stay in the data. A warn-level dbt test reports them
+on every build, and marts get an `is_post_death_event` flag.
+
+**Why:** Those rows are evidence (a wrong death date, a patient identity mix-up or a
+mapping error) and deleting them hides the problem. Some post-death events are
+legitimate (death certification, autopsy, billing). A flag lets each analysis choose.
+
+---
+
 ## Decisions deferred (still open)
 
 These haven't been decided yet and are noted in `project-state.md` under "Open questions":

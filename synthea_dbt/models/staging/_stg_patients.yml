@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_patients
+    description: >
+      One row per patient, renamed and typed from synthea_raw.patients.
+      Contains direct identifiers (PHI): never exposed to the text-to-SQL agent.
+      Downstream, dim_patient carries de-identified columns and dim_patient_pii
+      lives in a restricted schema.
+    columns:
+      - name: patient_id
+        description: Synthea patient UUID. Plays the role of an MRN (a HIPAA identifier).
+        data_tests:
+          - unique
+          - not_null
+
+      - name: birth_date
+        data_tests:
+          - not_null
+
+      - name: death_date
+        description: Null for living patients.
+
+      - name: is_deceased
+        description: True when death_date is present.
+        data_tests:
+          - not_null
+
+      - name: gender
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['M', 'F']
+
+      - name: marital_status
+        description: M = married, S = single, D = divorced, W = widowed. Null when unknown.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['M', 'S', 'D', 'W']
