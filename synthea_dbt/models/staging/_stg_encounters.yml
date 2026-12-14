@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_encounters
+    description: >
+      One row per encounter (a visit), renamed and typed from synthea_raw.encounters.
+      Timestamps are UTC; local dates are derived in marts. The charge columns are
+      encounter-level summaries that do not always reconcile with claim charges, so
+      financial metrics must come from claims and claims_transactions.
+    columns:
+      - name: encounter_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+
+      - name: organization_id
+        data_tests:
+          - not_null
+
+      - name: provider_id
+        description: The single provider Synthea records per encounter (treated as attending).
+        data_tests:
+          - not_null
+
+      - name: payer_id
+        description: The payer recorded at the time of the visit.
+        data_tests:
+          - not_null
+
+      - name: encounter_start_at
+        description: Visit start, UTC.
+        data_tests:
+          - not_null
+
+      - name: encounter_stop_at
+        description: Visit end, UTC.
+
+      - name: encounter_class
+        description: Visit setting.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ambulatory', 'wellness', 'outpatient', 'emergency', 'urgentcare',
+                         'inpatient', 'home', 'virtual', 'snf', 'hospice']
+
+      - name: reason_code
+        description: SNOMED-CT code for why the visit happened. Null on about 37% of encounters.
+
+      - name: base_encounter_charge
+        description: >
+          Synthea base_encounter_cost. A price, not the cost of delivering care.
+          Not authoritative for financial metrics.
+
+      - name: total_claim_charge
+        description: >
+          Synthea total_claim_cost. Total billed for the encounter. Does not always
+          match the sum of CHARGE transactions; not authoritative for financial metrics.
+
+      - name: payer_covered_amount
+        description: >
+          Synthea payer_coverage. Encounter-level summary of what the payer covered.
+          Not authoritative for financial metrics.

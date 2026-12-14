@@ -312,6 +312,43 @@ legitimate (death certification, autopsy, billing). A flag lets each analysis ch
 
 ---
 
+## Financial metrics come only from claims; encounter "cost" columns renamed as charges
+**Date:** 2026-12-13
+
+**Decision:** Revenue-type metrics (charges, payments, collections) are computed only from
+`claims` and `claims_transactions`. In `stg_encounters`, Synthea's `base_encounter_cost`,
+`total_claim_cost` and `payer_coverage` are renamed `base_encounter_charge`,
+`total_claim_charge` and `payer_covered_amount`, and documented as non-authoritative.
+
+**Why:**
+- **One source of truth.** Encounter totals don't always match the sum of CHARGE
+  transactions (one sampled encounter: $388.12 vs $269.36). Two sources for one number
+  make the agent give two answers to one question.
+- **The names were misleading.** Synthea's "cost" is a price, not the cost of delivering
+  care. Column names are what the LLM reads; a column called "cost" invites a made-up
+  profit calculation. Margin can't be computed from Synthea.
+
+**Tradeoff:** Staging departs from source names, so it's less of a pure 1:1 copy. Accepted
+because renames are staging's job and the meaning is documented in YAML.
+
+**Synthea limitation noted:** total payments equal total charges ($1.82B each) and
+adjustments are $0: no contractual adjustments, denials or bad debt. Denial and
+collection-rate analytics need simulation (decide at marts).
+
+---
+
+## Timestamps: UTC in staging, local time in marts via a named time zone
+**Date:** 2026-12-13
+
+**Decision:** Staging keeps source UTC timestamps (`timestamptz`). Marts derive local
+timestamps and service dates using a named zone (`America/Chicago`) from a seed mapping
+state to time zone.
+
+**Why:** A 9pm Houston visit is 3am the next day in UTC, so "visits per day" would
+shift. A named zone handles daylight saving; a fixed offset is wrong half the year.
+
+---
+
 ## Decisions deferred (still open)
 
 These haven't been decided yet and are noted in `project-state.md` under "Open questions":

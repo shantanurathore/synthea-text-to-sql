@@ -2,6 +2,10 @@
 
 What changed in the repo, newest first. For *why*, see `docs/decisions-log.md`; for session notes, see `progress.md`.
 
+## 2026-12-13
+- `stg_encounters` (view, 573,725 rows) with `_stg_encounters.yml` (11 schema tests, including the first relationships test) and `tests/assert_encounter_stop_after_start.sql`.
+- `docs/decisions-log.md`: claims as the only source for financial metrics; UTC-to-local in marts.
+
 ## 2026-12-12
 - `synthea_dbt/models/staging/stg_patients.sql`: first staging model (renames, casts, `is_deceased`). Built as a view in `synthea_staging`; 11,077 rows.
 - `synthea_dbt/models/staging/_stg_patients.yml`: column docs and 8 schema tests.
