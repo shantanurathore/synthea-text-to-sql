@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_organizations
+    description: >
+      One row per organization (facility or practice), renamed and typed from
+      synthea_raw.organizations. Synthea's pre-computed `revenue` and `utilization`
+      columns are dropped because they contradict the actual data (for example,
+      $0 revenue on an ER with about $67M in encounter charges). Names are not unique
+      (1,053 names across 1,136 sites): group by organization_id, never by name.
+      No NPI in Synthea (see decisions log).
+    columns:
+      - name: organization_id
+        data_tests:
+          - unique
+          - not_null
+      - name: organization_name
+        data_tests:
+          - not_null
+      - name: zip5
+        description: First five digits of zip_code, for reporting.
+
+  - name: stg_providers
+    description: >
+      One row per provider (the rendering clinician), renamed and typed from
+      synthea_raw.providers. Synthea limitations: every provider is GENERAL PRACTICE,
+      and there is exactly one provider per organization. Names keep Synthea's numeric
+      suffixes so they stay obviously synthetic. Pre-computed `encounters` and
+      `procedures` counters are dropped. Provider identity is not PHI, but
+      provider-level performance is HR-sensitive. No NPI in Synthea.
+    columns:
+      - name: provider_id
+        data_tests:
+          - unique
+          - not_null
+      - name: organization_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_organizations')
+                field: organization_id
+      - name: gender
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['M', 'F']
+      - name: specialty
+        description: Renamed from Synthea's `speciality`. Always GENERAL PRACTICE in this dataset.
+      - name: zip5
+        description: First five digits of zip_code, for reporting.

@@ -2,6 +2,11 @@
 
 What changed in the repo, newest first. For *why*, see `docs/decisions-log.md`; for session notes, see `progress.md`.
 
+## 2026-12-16
+- `stg_organizations` and `stg_providers` (views, 1,136 rows each) with `_stg_providers_organizations.yml`; source counters dropped; `zip5` added.
+- `_stg_encounters.yml`: relationships tests from encounters to providers and organizations.
+- `docs/decisions-log.md`: providers and organizations decisions.
+
 ## 2026-12-13
 - `stg_encounters` (view, 573,725 rows) with `_stg_encounters.yml` (11 schema tests, including the first relationships test) and `tests/assert_encounter_stop_after_start.sql`.
 - `docs/decisions-log.md`: claims as the only source for financial metrics; UTC-to-local in marts.

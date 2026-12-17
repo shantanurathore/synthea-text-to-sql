@@ -349,6 +349,25 @@ shift. A named zone handles daylight saving; a fixed offset is wrong half the ye
 
 ---
 
+## Providers and organizations: drop source counters, keep synthetic names, no NPI
+**Date:** 2026-12-16
+
+**Decisions:**
+- **Drop Synthea's pre-computed counters** (`providers.encounters`, `providers.procedures`,
+  `organizations.revenue`, `organizations.utilization`) in staging. They contradict the data
+  ($0 revenue on an ER with about $67M in charges; provider counts wrong for 1,031 of 1,136).
+  Metrics come from the fact tables. Unlike the encounter charges (sometimes off, kept and
+  labeled), these are wrong almost everywhere, and a column named `revenue` would get used.
+- **Keep Synthea's numeric name suffixes.** They keep names obviously synthetic; stripping
+  them could produce a real clinician's name in a public demo. Staging fixes formats, not values.
+- **No NPI column.** Synthea has none, and staging doesn't invent columns. Made-up NPIs could
+  collide with real ones in the public NPI registry (the same risk as the names).
+
+**Synthea limitations recorded:** every provider is GENERAL PRACTICE; exactly one provider
+per organization; organization names aren't unique (group by ID).
+
+---
+
 ## Decisions deferred (still open)
 
 These haven't been decided yet and are noted in `project-state.md` under "Open questions":

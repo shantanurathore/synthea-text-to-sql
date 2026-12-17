@@ -24,11 +24,19 @@ models:
       - name: organization_id
         data_tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_organizations')
+                field: organization_id
 
       - name: provider_id
         description: The single provider Synthea records per encounter (treated as attending).
         data_tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_providers')
+                field: provider_id
 
       - name: payer_id
         description: The payer recorded at the time of the visit.
