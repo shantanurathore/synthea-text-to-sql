@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: stg_payers
+    description: >
+      One row per payer, renamed from synthea_raw.payers. NO_INSURANCE is self-pay and
+      is kept as a payer so payer-mix and payment comparisons include it. Pre-computed
+      payer statistics are dropped; metrics come from the fact tables.
+    columns:
+      - name: payer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: payer_name
+        data_tests:
+          - not_null
+      - name: payer_ownership
+        description: PRIVATE (commercial), GOVERNMENT (Medicare, Medicaid, Dual Eligible) or NO_INSURANCE (self-pay).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PRIVATE', 'GOVERNMENT', 'NO_INSURANCE']
+
+  - name: stg_payer_transitions
+    description: >
+      One row per patient per coverage period, from synthea_raw.payer_transitions.
+      Coverage renews yearly, so consecutive rows often repeat the same plan; marts
+      collapse them into continuous spans. Already effective-dated (Type 2 shape), so no
+      snapshot is needed. Contains PHI (member_id, policyholder_name).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['patient_id', 'coverage_start_at', 'primary_payer_id']
+    columns:
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+      - name: primary_payer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_payers')
+                field: payer_id
+      - name: secondary_payer_id
+        description: Second payer in coordination of benefits. Null on about 92% of rows.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_payers')
+                field: payer_id
+      - name: coverage_start_at
+        data_tests:
+          - not_null
+      - name: coverage_end_at
+        description: Can be in the future (coverage runs to the next renewal date).
+        data_tests:
+          - not_null
+      - name: member_id
+        description: Health plan member number. PHI (a HIPAA identifier).
+      - name: policyholder_name
+        description: Name of the policy owner. PHI.
+      - name: policyholder_relationship
+        description: Patient's relationship to the policyholder (Self, Spouse, Guardian). Null when uninsured.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Self', 'Spouse', 'Guardian']
+      - name: is_zero_length_period
+        description: >
+          True when coverage starts and ends at the same moment. A Synthea artifact
+          (31 rows). Excluded when building coverage spans in marts.

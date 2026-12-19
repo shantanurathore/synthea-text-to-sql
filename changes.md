@@ -2,6 +2,12 @@
 
 What changed in the repo, newest first. For *why*, see `docs/decisions-log.md`; for session notes, see `progress.md`.
 
+## 2026-12-17
+- `packages.yml` / `package-lock.yml`: added `dbt_utils` 1.4.2.
+- `stg_payers` (10 rows) and `stg_payer_transitions` (394,095 rows) with `_stg_payers.yml`; `is_zero_length_period` flag.
+- Tests: `assert_coverage_end_after_start.sql`, `warn_zero_length_coverage_periods.sql` (warn, 31 expected).
+- `docs/decisions-log.md`: payers and coverage decisions.
+
 ## 2026-12-16
 - `stg_organizations` and `stg_providers` (views, 1,136 rows each) with `_stg_providers_organizations.yml`; source counters dropped; `zip5` added.
 - `_stg_encounters.yml`: relationships tests from encounters to providers and organizations.

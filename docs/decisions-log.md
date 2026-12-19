@@ -368,6 +368,30 @@ per organization; organization names aren't unique (group by ID).
 
 ---
 
+## Payers and coverage: self-pay as a payer, no snapshot needed, artifacts flagged
+**Date:** 2026-12-17
+
+**Decisions:**
+- **NO_INSURANCE stays a payer (self-pay)** in payer mix and payment comparisons. "Self-pay
+  patients" and "patient payments" (copays, deductibles from insured patients) are defined
+  as separate metrics later.
+- **No snapshot for coverage.** `payer_transitions` arrives effective-dated (Type 2 shape).
+  Marts collapse the yearly renewal rows into continuous spans (gaps-and-islands).
+- **Key = patient + coverage start + primary payer**, tested with
+  `dbt_utils.unique_combination_of_columns`. First package dependency (`dbt_utils` 1.4.2).
+- **Zero-length coverage rows kept and flagged.** All 16 overlaps and 15 gaps were the same
+  31 artifacts: a zero-length Medicare/Medicaid row starting the same day as a year of
+  NO_INSURANCE. Encounters in those periods were self-pay. Flagged with
+  `is_zero_length_period`, reported by a warn-level test, excluded from spans in marts.
+- **Payer statistics dropped** (same rule as provider and organization counters).
+- **member_id and policyholder_name are PHI**, handled like patient identifiers.
+
+**Why:** Checking the rows first showed the overlaps were an artifact, not job changes, so no
+business rule was built around them. The real-world rule if overlaps appear: the newer plan
+wins from its start date.
+
+---
+
 ## Decisions deferred (still open)
 
 These haven't been decided yet and are noted in `project-state.md` under "Open questions":
