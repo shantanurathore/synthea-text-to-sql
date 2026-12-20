@@ -4,6 +4,27 @@ Newest session first. Each session: Done, Decisions (with a one-line why), Learn
 
 ---
 
+## 2026-12-20: Claim header staging model
+**Done**
+- Committed and pushed the README status and roadmap update and the progress catch-up (`49740bb`). Added Q83 (half-open intervals) to the question bank.
+- Built `stg_claims` (998,403 rows); 19 tests pass. Seven of 18 staging models built.
+
+**Decisions**
+- One row per claim; diagnoses kept wide in staging, unpivoted in marts. *Why:* staging keeps the source grain; marts make "any diagnosis" questions easy.
+- Self-pay is an empty primary insurer on claims but `NO_INSURANCE` on encounters; marts map both to self-pay. *Why:* consistent payer mix across tables.
+- Dropped the constant department columns. *Why:* no information.
+
+**Learned**
+- Coordination of benefits: primary insurer, then secondary, then patient. BILLED = open accounts receivable (A/R), CLOSED = settled. 1,041 claims sit open back to 1943: aged A/R a real team would write off.
+- Effective-dated joins use half-open intervals (start included, end excluded); BETWEEN double-matches visits on a coverage switch.
+
+**Next**
+1. `stg_claims_transactions` design review (full session): charges, payments, transfers; decide whether to simulate adjustments and denials.
+
+**Waiting on Shan:** Go-ahead to commit `stg_claims`, then a full session for claims transactions.
+
+---
+
 ## 2026-12-19: Payer work pushed, how the tables fit together
 **Done**
 - Committed and pushed the payer models (`d4aafa9`) and the unpushed providers/organizations commit (`71c3823`).

@@ -1,0 +1,119 @@
+version: 2
+
+models:
+  - name: stg_claims
+    description: >
+      One row per claim (the claim header), renamed and typed from synthea_raw.claims.
+      About 1.7 claims per visit. Billing follows coordination of benefits: primary
+      insurer, then secondary, then the patient. BILLED means sent and not yet settled
+      (open accounts receivable); CLOSED means settled. Diagnoses are kept wide, as in
+      the source; marts turn them into one row per claim per diagnosis.
+    columns:
+      - name: claim_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+
+      - name: encounter_id
+        description: The visit this claim bills for (appointmentid in the source).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_encounters')
+                field: encounter_id
+
+      - name: provider_id
+        description: Rendering provider.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_providers')
+                field: provider_id
+
+      - name: supervising_provider_id
+        description: Filled on every claim in Synthea.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_providers')
+                field: provider_id
+
+      - name: referring_provider_id
+        description: Always empty in Synthea (single-provider simplification). Kept for the real-world shape.
+
+      - name: primary_payer_id
+        description: >
+          Primary insurer. Empty means self-pay; note that encounters record self-pay as the
+          NO_INSURANCE payer instead, so marts map both to self-pay.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_payers')
+                field: payer_id
+
+      - name: secondary_payer_id
+        description: Secondary insurer, on about 29% of claims.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_payers')
+                field: payer_id
+
+      - name: diagnosis_1
+        description: Principal diagnosis (SNOMED-CT code). diagnosis_2..8 are secondary diagnoses.
+        data_tests:
+          - not_null
+
+      - name: primary_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BILLED', 'CLOSED']
+
+      - name: secondary_status
+        description: Empty when the claim has no secondary insurer.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['BILLED', 'CLOSED']
+
+      - name: patient_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BILLED', 'CLOSED']
+
+      - name: primary_outstanding
+        description: Balance still owed by the primary insurer (accounts receivable).
+      - name: secondary_outstanding
+        description: Balance still owed by the secondary insurer.
+      - name: patient_outstanding
+        description: Balance still owed by the patient.
+
+      - name: primary_claim_type_id
+        description: Claim type billed to the primary insurer (1 or 2).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+                quote: false
+
+      - name: secondary_claim_type_id
+        description: Claim type billed to the secondary insurer (0 = no secondary claim).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2]
+                quote: false

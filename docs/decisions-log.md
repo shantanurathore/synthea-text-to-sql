@@ -392,6 +392,29 @@ wins from its start date.
 
 ---
 
+## Claim header: one row per claim, diagnoses wide, self-pay mapped in marts
+**Date:** 2026-12-20
+
+**Decisions:**
+- **Grain is one row per claim; diagnoses stay wide (`diagnosis_1`..`8`) in staging.** Marts
+  add one row per claim per diagnosis (`diagnosis_sequence`, `is_principal`), so "any
+  diagnosis = X" is one filter. `diagnosis_1` is the principal diagnosis.
+- **Primary, secondary and patient columns renamed by party** (`primary_*`, `secondary_*`,
+  `patient_*`: status, outstanding balance, last billed date, claim type). BILLED = open
+  accounts receivable; CLOSED = settled.
+- **Empty primary insurer (114,193 claims) stays empty in staging.** Encounters record
+  self-pay as the NO_INSURANCE payer; marts map both to self-pay.
+- **`departmentid` / `patientdepartmentid` dropped** ("10" on every row).
+- **`referring_provider_id` kept though always empty**, to keep the real-world claim shape
+  for the multi-role provider design.
+
+**Why:** Staging keeps the source grain; the reshape belongs in marts. Two tables recording
+self-pay differently is the kind of mismatch that makes text-to-SQL answers disagree, so it
+gets fixed once, in marts. Noted for marts: 1,041 claims are still BILLED (about $349K owed by
+insurers, $166K by patients), spread back to 1943: aged A/R that feeds "days in A/R" metrics.
+
+---
+
 ## Decisions deferred (still open)
 
 These haven't been decided yet and are noted in `project-state.md` under "Open questions":

@@ -2,6 +2,10 @@
 
 What changed in the repo, newest first. For *why*, see `docs/decisions-log.md`; for session notes, see `progress.md`.
 
+## 2026-12-20
+- `stg_claims` (view, 998,403 rows) with `_stg_claims.yml` (19 tests: keys, relationships to patients, encounters, providers and payers, status and claim-type values). `departmentid`/`patientdepartmentid` dropped.
+- `docs/decisions-log.md`: claim header decisions.
+
 ## 2026-12-19
 - Pushed `71c3823` (providers and organizations) and `d4aafa9` (payers and coverage).
 - `progress.md`: added sessions for Dec 13, 16, 17 and 19.
