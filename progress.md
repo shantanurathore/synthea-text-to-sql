@@ -1,6 +1,87 @@
 # Progress
 
-Newest session first. Each session: Done, Decisions (with a one-line why), Learned, Next.
+Newest session first. Each session: Done, Decisions (with a one-line why), Learned, Next, Waiting on Shan.
+
+---
+
+## 2026-12-19: Payer work pushed, how the tables fit together
+**Done**
+- Committed and pushed the payer models (`d4aafa9`) and the unpushed providers/organizations commit (`71c3823`).
+- Walked through all six staging models by following one patient: patient → coverage periods → visits → provider and organization → payer, then previewed the raw billing and clinical tables that hang off one visit (2 claims, 40 claim transactions, 6 procedures, 6 observations, 1 medication).
+
+**Decisions**
+- None new.
+
+**Learned**
+- One $113.77 charge became five transaction rows: charge, insurer payment ($91.02, 80%), transfer out and in of the $22.75 balance to the patient, then the patient's payment. That is the revenue cycle `stg_claims_transactions` will have to model.
+
+**Next**
+1. Design review of `stg_claims` and `stg_claims_transactions` (in depth; decide whether to simulate adjustments and denials).
+2. Then `stg_observations`, and the conditions/procedures/medications group.
+
+**Waiting on Shan:** Go-ahead to start the `stg_claims` design review.
+
+---
+
+## 2026-12-17: Payers and insurance coverage
+**Done**
+- Built `stg_payers` (10 rows) and `stg_payer_transitions` (394,095 rows). Added `dbt_utils` 1.4.2, the first package dependency. 17 checks pass; one warning reports 31 zero-length periods, as expected.
+- Added interview questions 80–82 (history and time) to the Obsidian question bank.
+
+**Decisions**
+- Self-pay (`NO_INSURANCE`) stays a payer in both payer mix and payment comparisons. *Why:* the business wants to compare what self-pay patients pay with what insurers pay.
+- No dbt snapshot for coverage; marts collapse yearly rows into spans with gaps-and-islands. *Why:* the source already carries start and end dates, so history isn't lost.
+- Key is patient + coverage start + primary payer; zero-length rows kept and flagged. *Why:* the two-column key had 31 duplicates, all generator artifacts.
+
+**Learned**
+- The 16 overlaps and 15 gaps were the same 31 zero-length Medicare/Medicaid rows. Looking at rows before writing a rule avoided logic for a problem that didn't exist.
+- Visits that fall in coverage gaps are billed as NO_INSURANCE, confirming "gap = uninsured".
+
+**Next**
+1. Commit and push the payer work.
+
+**Waiting on Shan:** Nothing (done on 2026-12-19).
+
+---
+
+## 2026-12-16: Providers and organizations; interview question bank
+**Done**
+- Built `stg_providers` and `stg_organizations` (1,136 rows each), plus relationship tests from encounters to both. 24 checks pass.
+- Walked through every folder of the dbt project (models, tests, macros, seeds, snapshots, analyses, target).
+- Created the Obsidian interview question bank section for this project (Q56–79).
+
+**Decisions**
+- Drop Synthea's pre-computed counters (provider encounters/procedures, organization revenue/utilization). *Why:* they're wrong almost everywhere, and the agent would use a column called `revenue`.
+- Keep the numeric suffixes in synthetic names. *Why:* stripping them could produce a real person's name in a public demo, and staging fixes formats, not values.
+- No NPI column. *Why:* Synthea has none, and a made-up NPI could match a real provider in the public registry.
+
+**Learned**
+- Provider identity isn't PHI, but provider performance is HR-sensitive, so it's a role-based access question for later.
+- Organization names aren't unique (1,053 names across 1,136 sites): group by ID.
+
+**Next**
+1. Payers and coverage.
+
+**Waiting on Shan:** Nothing (done on 2026-12-17).
+
+---
+
+## 2026-12-13: Encounters and where money figures come from
+**Done**
+- Built `stg_encounters` (573,725 rows), with the first relationship test (every visit's patient exists). 12 checks pass.
+
+**Decisions**
+- Money figures come only from the claims tables; the encounter cost columns are renamed as charges and labeled non-authoritative. *Why:* they're a summary and sometimes disagree with the claim lines ($388.12 vs $269.36 in one sample).
+- Timestamps stay UTC in staging; marts convert to local time with a named zone (`America/Chicago`) from a seed. *Why:* a fixed offset is wrong half the year, and staging stays faithful to the source.
+
+**Learned**
+- Net revenue is an accrual estimate (charges minus contractual adjustments, expected denials and bad debt), trued up as remittances arrive. A denial is a status, not a loss.
+- Synthea has no adjustments or denials: total payments equal total charges.
+
+**Next**
+1. Providers and organizations.
+
+**Waiting on Shan:** Nothing (done on 2026-12-16).
 
 ---
 

@@ -2,6 +2,11 @@
 
 What changed in the repo, newest first. For *why*, see `docs/decisions-log.md`; for session notes, see `progress.md`.
 
+## 2026-12-19
+- Pushed `71c3823` (providers and organizations) and `d4aafa9` (payers and coverage).
+- `progress.md`: added sessions for Dec 13, 16, 17 and 19.
+- `README.md`: status updated to December 2026; roadmap rewritten to match the current plan (three fact tables instead of `fct_operation`, semantic layer and CI stage, read-only role and small-count suppression in guardrails).
+
 ## 2026-12-17
 - `packages.yml` / `package-lock.yml`: added `dbt_utils` 1.4.2.
 - `stg_payers` (10 rows) and `stg_payer_transitions` (394,095 rows) with `_stg_payers.yml`; `is_zero_length_period` flag.

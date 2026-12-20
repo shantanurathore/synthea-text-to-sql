@@ -7,11 +7,10 @@ A text-to-sql agent which takes natural language questions as input and produces
 
 ## Current Status: In Progress
 
-As of May 7, 2026.
-- dbt scaffolding in place.
-- underlying data is generated
-- connected to GUI based SQL execution tools for verification and experimentation
-- dbt staging models in progress
+As of December 19, 2026.
+- Synthea data generated (10,000 patients) and loaded into Postgres
+- dbt project set up, with all 18 source tables declared
+- dbt staging models in progress: 6 of 18 built and tested (patients, encounters, providers, organizations, payers, insurance coverage)
 
 
 ## The Data
@@ -77,17 +76,22 @@ Full step-by-step including dbt setup is in [`docs/command-reference.md`](docs/c
 
 ## Roadmap
 In rough order:
- 
-1. dbt staging models — one per source table, thin renames + casts ✳️ in progress ( as of May 2026, I am here)
-2. dbt marts — `dim_patient`, `dim_provider`, `dim_payer`, `fct_encounter`, `fct_operation`
-3. Schema metadata extraction for LLM prompts
-4. First version of the SQL agent (FastAPI + Streamlit, hosted LLM)
-5. Evaluation — 30–50 test questions, accuracy tracking
-6. SQL guardrails — `sqlparse`-based validation, row caps, timeouts
-7. Audit logging
-8. Local LLM swap — Qwen 2.5 Coder, Llama 3.3 — and accuracy delta measurement
-9. Deployment to Hugging Face Spaces
-10. Write-up series on [Finding the Method in the Madness](https://findingmethodinthemadness.com/)
+
+1. ✅ Data generation, Postgres load, dbt scaffold, data-quality exploration
+2. 🔶 **dbt staging models**: one per source table; renames, type casts and tests, no business logic (6 of 18 built, as of December 2026: I am here)
+3. dbt marts:
+   - dimensions: `dim_patient` (de-identified), `dim_provider`, `dim_organization`, `dim_payer`, `dim_date`
+   - three fact tables split by grain: `fct_encounter`, `fct_claim_line`, `fct_observation`
+   - patient identifiers in a restricted schema the agent can't read
+4. Metric definitions in one place (semantic layer), incremental loads, and tests running in CI
+5. Schema metadata extraction for LLM prompts
+6. First version of the SQL agent (FastAPI + Streamlit, hosted LLM)
+7. Evaluation: 30–50 test questions, scored on whether results are correct, with accuracy tracking
+8. Guardrails: a read-only database role, `sqlparse`-based validation, row caps, timeouts, small-count suppression
+9. Audit logging
+10. Local LLM swap (Qwen 2.5 Coder, Llama 3.3) and accuracy delta measurement
+11. Deployment to Hugging Face Spaces
+12. Write-up series on [Finding the Method in the Madness](https://findingmethodinthemadness.com/)
 
 ## Caveats
 - **The architecture targets ~50 concurrent users** as a deliberate design choice — not because there are 50 users, but because the things you have to do for 50 users are a different category of project from a single-user demo.
